@@ -141,7 +141,7 @@ export default function About() {
           <Button size="lg" variant="outline" asChild>
             <a href="/resume.pdf" download>
               <Download className="size-4" />
-              Résumé
+              Resume
             </a>
           </Button>
         </div>

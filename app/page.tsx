@@ -78,7 +78,7 @@ function Hero() {
             </Button>
             <Button size="lg" variant="outline" asChild>
               <a href="/resume.pdf" download>
-                Résumé
+                Resume
               </a>
             </Button>
             <div className="flex h-11 items-center gap-4 border-l border-border pl-4">
