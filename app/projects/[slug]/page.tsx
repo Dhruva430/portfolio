@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getCaseStudy, getProject, getProjects } from "../utils";
 import { Button } from "@/components/ui/button";
+import { ArchDiagram } from "@/components/arch-diagram";
 import Github from "@/assets/github.svg";
 import { toTitleCase } from "@/lib/utils";
 
@@ -169,6 +170,22 @@ export default async function ProjectCaseStudy({
               priority
             />
           </div>
+        )}
+
+        {slug === "finalist" && (
+          <figure className="mb-12 rounded-xl border border-border bg-page-background/40 p-5 sm:p-7">
+            <figcaption className={`${LABEL} mb-4`}>
+              Shape of the system
+            </figcaption>
+            <ArchDiagram />
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">
+              Four Next.js apps and a discord.py bot talk to one Go API. The API
+              never calls the bot directly — it writes to a{" "}
+              <code className="font-mono text-primary">comms_outbox</code> table
+              in the same transaction, and a <code className="font-mono text-primary">pg_notify</code>{" "}
+              trigger streams events to the bot over SSE.
+            </p>
+          </figure>
         )}
 
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-12">

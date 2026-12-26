@@ -1,89 +1,90 @@
 "use client";
-import { useEffect, useState } from "react";
 
-//  Make them scatter on hero section and them combine then on mouse move
-export const MouseTrail = () => {
-  const [enabled, setEnabled] = useState(true);
-  useEffect(() => {
-    function handleResize() {
-      setEnabled(window.innerWidth >= 768);
-    }
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-  useEffect(() => {
-    if (!enabled) return;
-    const coords = { x: 0, y: 0 };
-    const circles = document.querySelectorAll<
-      HTMLElement & { x: number; y: number }
-    >(".circle");
-    const inputs = document.querySelectorAll("input");
-    const textarea = document.querySelectorAll("textarea");
-    const fields = [...textarea, ...inputs];
+import { useEffect, useRef } from "react";
 
-    const handleMouseOver = () => {
-      circles.forEach((circle) => {
-        circle.classList.add("circle-thin");
-      });
+// A smooth two-part cursor: a small dot that tracks tightly, and an outer ring
+// that trails with easing and grows over interactive elements. Desktop + fine
+// pointer only; respects reduced motion.
+const INTERACTIVE = 'a, button, [role="button"], input, textarea, select, summary, label';
+
+export function MouseTrail() {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+    if (!fine || !dot || !ring) return;
+
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let dx = mx;
+    let dy = my;
+    let rx = mx;
+    let ry = my;
+    let hovering = false;
+    let down = false;
+    let shown = false;
+    let raf = 0;
+
+    const lerp = (a: number, b: number, n: number) => a + (b - a) * n;
+
+    const render = () => {
+      // dot tracks tightly; ring trails with easing
+      dx = lerp(dx, mx, reduce ? 1 : 0.4);
+      dy = lerp(dy, my, reduce ? 1 : 0.4);
+      rx = lerp(rx, mx, reduce ? 1 : 0.18);
+      ry = lerp(ry, my, reduce ? 1 : 0.18);
+      const scale = hovering ? 1.9 : down ? 0.8 : 1;
+      dot.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%)`;
+      ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%) scale(${scale})`;
+      raf = requestAnimationFrame(render);
     };
 
-    const handleMouseOut = () => {
-      circles.forEach((circle) => {
-        circle.classList.remove("circle-thin");
-      });
+    const onMove = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!shown) {
+        shown = true;
+        dot.style.opacity = "1";
+        ring.style.opacity = "1";
+      }
+      hovering = Boolean((e.target as Element | null)?.closest?.(INTERACTIVE));
+      ring.classList.toggle("cursor-ring--hover", hovering);
+    };
+    const onDown = () => {
+      down = true;
+    };
+    const onUp = () => {
+      down = false;
+    };
+    const onLeave = () => {
+      shown = false;
+      dot.style.opacity = "0";
+      ring.style.opacity = "0";
     };
 
-    fields.forEach((input) => {
-      input.addEventListener("mouseover", () => {
-        handleMouseOver();
-      });
-      input.addEventListener("mouseout", handleMouseOut);
-    });
-
-    circles.forEach(function (circle) {
-      circle.x = 0;
-      circle.y = 0;
-    });
-
-    window.addEventListener("mousemove", function (e) {
-      circles.forEach((circle) => {
-        circle.classList.remove("circle-hidden");
-      });
-      coords.x = e.clientX;
-      coords.y = e.clientY;
-    });
-
-    function animateCircles() {
-      let x = coords.x;
-      let y = coords.y;
-
-      circles.forEach(function (circle, index) {
-        circle.style.left = x - 12 + "px";
-        circle.style.top = y - 12 + "px";
-        circle.style.scale = ((circles.length - index) /
-          circles.length) as unknown as string;
-        circle.x = x;
-        circle.y = y;
-        const nextCircle = circles[index + 1] || circles[0];
-        x += (nextCircle.x - x) * 0.35;
-        y += (nextCircle.y - y) * 0.35;
-      });
-
-      requestAnimationFrame(animateCircles);
-    }
-
-    animateCircles();
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    document.addEventListener("pointerleave", onLeave);
+    raf = requestAnimationFrame(render);
 
     return () => {
-      fields.forEach((input) => {
-        input.removeEventListener("mouseover", handleMouseOver);
-        input.removeEventListener("mouseout", handleMouseOut);
-      });
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
-  return Array.from({ length: 40 }).map((_, i) => (
-    <div key={i} className="circle circle-hidden"></div>
-  ));
-};
+  return (
+    <>
+      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
+      <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
+    </>
+  );
+}

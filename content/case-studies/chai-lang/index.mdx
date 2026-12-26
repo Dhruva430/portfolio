@@ -1,32 +1,81 @@
-{/* Case study for Chai Lang. Expand each section with your own prose. */}
+Chai Lang is an experimental programming language I built from scratch in Go —
+but instead of English keywords, you write it in Hindi. `dekh` declares a
+variable, `bol` prints, `agar` / `warna` branch, `jabtak` loops. It's for the
+desi coder: programming that reads the way a lot of us actually think and talk,
+like hacking on something fun over a cup of chai.
 
-Chai Lang is a toy programming language I designed and built from scratch in Go —
-implementing a lexer, parser, and code generator, with a compiler that targets
-WebAssembly so code runs client-side in the browser.
+## Why build a language
 
-## The problem
-
-{/* TODO: what you set out to learn/prove by building a language from scratch. */}
+I wanted to really understand how languages work — not read about lexers and
+parsers, but write one end to end. Choosing a Hindi keyword set turned a toy
+interpreter into something with a point of view: code that feels approachable to
+first-time programmers who think in Hindi before they think in English.
 
 ## Shape of the system
 
-A hand-written lexer and parser in Go, a code generator targeting WebAssembly,
-and a React + Tailwind playground for editing and running code in the browser.
+Chai Lang is a tree-walking interpreter written in Go, built as the classic
+pipeline:
 
-{/* TODO: pipeline from source text to running WASM. */}
+- **Lexer** — scans raw source text into tokens, recognizing the Hindi keyword
+  set and literals.
+- **Parser** — a hand-written recursive-descent parser that builds an abstract
+  syntax tree.
+- **Evaluator** — walks the AST, handling scopes, control flow, and expression
+  evaluation.
+
+The same Go codebase ships as a native CLI for Windows, Linux and macOS, and
+compiles to WebAssembly so the exact same evaluator runs entirely client-side in
+an in-browser playground — no server round-trip.
+
+## The keyword set
+
+| Chai Lang | Does |
+| --- | --- |
+| `dekh` | declare a variable |
+| `hai` | assign a value |
+| `bol` | print to output |
+| `agar` / `warna` | if / else |
+| `jabtak` … `tabtak` | while loop |
+| `rehnede` / `agla` | break / continue |
+| `haan` / `nahi` / `khali` | true / false / null |
+
+A small program — here, a pyramid pattern — reads almost like plain instructions:
+
+```
+dekh n hai 5;
+dekh i hai 1;
+jabtak (i <= n) tabtak {
+  dekh line hai "";
+  dekh j hai 1;
+  jabtak (j <= i) tabtak {
+    line hai line + "* ";
+    j hai j + 1;
+  }
+  bol line;
+  i hai i + 1;
+}
+```
 
 ## Key decisions
 
-- Clean, modern syntax with intuitive, developer-friendly keywords.
-- Compiler targets multiple platforms and WebAssembly for cross-platform runs.
-- Client-side execution in the browser, no server round-trip.
-
-{/* TODO: for each, explain the design and why it was built this way. */}
+- **Hand-written lexer and parser** over a generator — the whole point was to
+  learn the machinery, and hand-rolling it kept the grammar and error handling
+  fully in my control.
+- **Tree-walking interpreter** — simple and fast to iterate on, the right
+  altitude for an experimental language whose grammar changes often.
+- **One codebase, two targets** — the native binary and the WebAssembly build
+  run the same evaluator, so the browser playground behaves exactly like the CLI.
 
 ## Trade-offs
 
-{/* TODO: what you deliberately kept simple, and the debt you took on. */}
+A tree-walking interpreter trades raw execution speed for implementation
+simplicity — there's no bytecode VM or optimizing pass, which is fine for a
+learning-focused language but the first thing I'd revisit for performance. The
+grammar is deliberately small and still growing.
 
 ## Where it is now
 
-{/* TODO: current state and what's next. */}
+Chai Lang is open source and under active development, with cross-platform
+releases and a CONTRIBUTING guide for anyone who wants to add keywords or
+features. More than anything, it's the project that taught me how languages
+actually work under the hood.

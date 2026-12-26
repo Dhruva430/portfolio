@@ -1,52 +1,102 @@
 "use client";
-import React from "react";
-import { Code } from "lucide-react";
+
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Download, Menu, X } from "lucide-react";
+
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+const nav = [
+  { href: "/projects", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Writing" },
+  { href: "/contact", label: "Contact" },
+];
 
 export default function Header() {
   const pathname = usePathname();
-  const isActive = (path: string) => pathname === path;
+  const [open, setOpen] = useState(false);
+  const isActive = (path: string) =>
+    path === "/" ? pathname === "/" : pathname.startsWith(path);
 
   return (
-    <header className="sticky top-0 left-0 right-0 z-50  border-b border-muted-foreground/10 bg-black/80">
-      <div className="px-4 py-4 flex  items-center justify-between max-w-7xl mx-auto">
-        <div className="flex items-center space-x-3 group">
-          <div className="text-primary-foreground bg-primary p-2 rounded-full">
-            <Code className="size-6 animate-oscillate" />
-          </div>
+    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <Link
+          href="/"
+          className="group flex flex-col leading-none md:cursor-none"
+        >
+          <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+            Dhruva Kushwaha
+          </span>
+          <span className="mt-0.5 font-mono text-[0.65rem] text-muted-foreground">
+            Backend Engineer
+          </span>
+        </Link>
 
-          <Link href={"/"} className="cursor-none flex flex-col">
-            <span className="text-3xl text-primary text-gradient-primary">
-              Dhruva
-            </span>
-            <span className="text-xs">Software Engineer</span>
-          </Link>
-        </div>
-        <nav className="hidden md:flex space-x-4  p-2 backdrop-blur-sm">
-          {[
-            { href: "/", label: "Home" },
-            { href: "/about", label: "About" },
-            { href: "/projects", label: "Projects" },
-            { href: "/blog", label: "Blog" },
-            { href: "/contact", label: "Contact" },
-          ].map((item) => (
+        <nav className="hidden items-center gap-6 md:flex">
+          {nav.map((item) => (
             <Link
-              href={item.href}
               key={item.href}
+              href={item.href}
               className={cn(
-                "flex items-center space-x-2 px-4 py-2 hover:bg-muted/15 hover:text-foreground rounded-xl transition-all duration-100 text-white/70 text-sm font-medium cursor-none",
-                isActive(item.href) && " bg-primary/20 text-primary"
+                "text-sm text-muted-foreground transition-colors hover:text-foreground md:cursor-none",
+                isActive(item.href) && "text-foreground"
               )}
             >
-              <span className="hover:animate-opacity-fade-out">
-                {item.label}
-              </span>
+              {item.label}
             </Link>
           ))}
+          <Button size="sm" variant="outline" asChild>
+            <a href="/resume.pdf" download>
+              Résumé
+            </a>
+          </Button>
+          <ThemeToggle />
         </nav>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-label="Toggle menu"
+            onClick={() => setOpen((v) => !v)}
+            className="grid size-9 place-items-center rounded-md border border-border text-muted-foreground"
+          >
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+          </button>
+        </div>
       </div>
+
+      {open && (
+        <nav className="border-t border-border bg-background px-5 py-3 md:hidden">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={cn(
+                "block py-2 text-sm text-muted-foreground",
+                isActive(item.href) && "text-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <a
+            href="/resume.pdf"
+            download
+            onClick={() => setOpen(false)}
+            className="mt-2 flex items-center gap-2 rounded-md border border-border px-3 py-2 font-mono text-sm text-foreground"
+          >
+            <Download className="size-4" />
+            Résumé
+          </a>
+        </nav>
+      )}
     </header>
   );
 }

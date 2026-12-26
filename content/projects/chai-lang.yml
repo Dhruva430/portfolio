@@ -1,6 +1,6 @@
 title: "Chai Lang"
 slug: "chai-lang"
-description: "A toy programming language built with Go, designed for simplicity, modern syntax, and seamless WebAssembly support."
+description: "An experimental programming language with Hindi keywords, built from scratch in Go for the desi coder — a hand-written lexer, parser and tree-walking interpreter, with a WebAssembly build for an in-browser playground."
 date: "2025-07-07"
 featured: true
 order: 102

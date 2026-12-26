@@ -2,13 +2,13 @@ title: "Finalist"
 
 slug: "finalist"
 
-tagline: "Running Indian esports end to end"
+tagline: "Your competitive scene, under control"
 
-role: "Full-stack"
+role: "Co-founder & Full-stack Engineer"
 
-timeline: "Dec 2025 — present"
+timeline: "Aug 2025 — present"
 
-description: "A modern scrim and tournament management platform built for esports organizers, teams, and players. Finalist streamlines scrim scheduling, tournament hosting, team coordination, registrations, match management, and real-time competitive operations across public and management dashboards."
+description: "A scrim and tournament manager for Indian esports (BGMI, Free Fire and more). Finalist replaces the spreadsheet-and-Discord scramble with automated registrations, slot lists, secure room-ID distribution, auto-generated point tables, and real-time standings — across four Next.js apps, a Go API, and a Discord bot. Live with 1,300+ teams across 135 scrims and 40 tournaments."
 
 date: "2026"
 
@@ -25,8 +25,10 @@ technologies:
   - Next.js
   - React
   - TypeScript
-  - Discord.js
+  - discord.py
+  - SSE
   - AWS S3
+  - FCM
   - Docker
   - CI/CD
   - Turborepo
@@ -62,4 +64,4 @@ github: "https://github.com/finalistbot"
 
 demo: "https://finalist.live/"
 
-image: "/projects/finalist.png"
+image: "/projects/finalist.webp"

@@ -1,15 +1,13 @@
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Project } from "./utils";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Calendar, ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import Github from "@/assets/github.svg";
 import { cn, toTitleCase } from "@/lib/utils";
+import { Project } from "./utils";
 
-const MAX_TECH = 6;
-const MAX_FEATURES = 5;
+const MAX_TECH = 5;
 
 export default function ProjectCard({
   project,
@@ -20,184 +18,110 @@ export default function ProjectCard({
 }) {
   const hasDetail = !project.hideDetail;
   const caseStudyHref = `/projects/${project.slug}`;
-  // When there's no case study, the media/title link out to the live site instead.
   const externalHref = project.demo ?? project.github;
-  const mediaHref = hasDetail ? caseStudyHref : externalHref ?? "#";
-  const mediaExternal = !hasDetail && Boolean(externalHref);
+  const primaryHref = hasDetail ? caseStudyHref : externalHref ?? "#";
+  const primaryExternal = !hasDetail && Boolean(externalHref);
   const shownTech = project.technologies.slice(0, MAX_TECH);
   const extraTech = project.technologies.length - shownTech.length;
-  const shownFeatures = project.features.slice(0, MAX_FEATURES);
-  const extraFeatures = project.features.length - shownFeatures.length;
 
   return (
-    <Card
+    <article
       className={cn(
-        "group relative flex flex-col gap-0 overflow-hidden p-0 animate-slide-up card-hover transition-colors duration-300 hover:border-primary/40",
-        project.featured && "glass-card"
+        "surface lift group relative flex flex-col overflow-hidden rounded-xl"
       )}
-      style={{ animationDelay: `${index * 0.1}s` }}
     >
-      {/* Media banner (only when an image is provided) */}
-      {project.image && (
+      {/* Media */}
+      {project.image ? (
         <Link
-          href={mediaHref}
-          target={mediaExternal ? "_blank" : undefined}
-          aria-label={
-            hasDetail
-              ? `Read the ${project.title} case study`
-              : `Open ${project.title}`
-          }
-          className="relative block aspect-[16/9] overflow-hidden"
+          href={primaryHref}
+          target={primaryExternal ? "_blank" : undefined}
+          className="relative block aspect-[16/10] overflow-hidden border-b border-border"
         >
           <Image
             src={project.image}
             alt={`${project.title} preview`}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
-          {project.freelance && (
-            <Badge className="absolute left-3 top-3 border-0 bg-primary text-primary-foreground shadow">
-              Freelance
+          <div className="absolute left-3 top-3 flex gap-2">
+            {project.freelance && (
+              <Badge variant="primary" className="shadow">
+                Freelance
+              </Badge>
+            )}
+            <Badge className="bg-background/80 backdrop-blur">
+              {toTitleCase(project.status)}
             </Badge>
-          )}
-          <Badge className="absolute right-3 top-3 border border-border bg-background/70 text-foreground backdrop-blur">
+          </div>
+        </Link>
+      ) : (
+        <Link
+          href={primaryHref}
+          target={primaryExternal ? "_blank" : undefined}
+          className="relative flex aspect-[16/10] items-center justify-center overflow-hidden border-b border-border bg-gradient-to-br from-secondary via-background to-primary/10"
+        >
+          <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.12] [mask-image:radial-gradient(70%_70%_at_50%_50%,black,transparent)]" />
+          <span className="font-mono text-5xl font-semibold text-primary/25 transition-transform duration-500 group-hover:scale-110">
+            {"</>"}
+          </span>
+          <Badge className="absolute left-3 top-3 bg-background/80 backdrop-blur">
             {toTitleCase(project.status)}
           </Badge>
         </Link>
       )}
 
-      {/* Header */}
-      <div className={cn("px-6 pt-5", !project.image && "pt-6")}>
-        <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5" />
-            {project.date}
-            {project.freelance && (
-              <Badge className="ml-1 border-0 bg-primary text-primary-foreground text-[10px]">
-                Freelance
-              </Badge>
-            )}
-          </span>
-          {!project.image && (
-            <Badge
-              variant="outline"
-              className="text-[10px] uppercase tracking-wide"
+      {/* Body */}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-lg font-semibold leading-tight text-foreground">
+            <Link
+              href={primaryHref}
+              target={primaryExternal ? "_blank" : undefined}
+              className="before:absolute before:inset-0 before:content-[''] group-hover:text-primary md:cursor-none"
             >
-              {toTitleCase(project.status)}
-            </Badge>
-          )}
+              {project.title}
+            </Link>
+          </h3>
+          <span className="font-mono text-xs text-muted-foreground">
+            {project.date}
+          </span>
         </div>
-        <h3 className="mb-2 text-xl font-semibold leading-tight transition-colors group-hover:text-primary">
-          <Link href={mediaHref} target={mediaExternal ? "_blank" : undefined}>
-            {project.title}
-          </Link>
-        </h3>
-        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
           {project.description}
         </p>
-      </div>
 
-      {/* Body */}
-      <div className="flex flex-grow flex-col gap-4 px-6 py-4">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-1.5">
           {shownTech.map((tech) => (
-            <Badge key={tech} variant="secondary" className="text-xs">
+            <Badge key={tech} variant="secondary">
               {tech}
             </Badge>
           ))}
           {extraTech > 0 && (
-            <Badge variant="outline" className="text-xs">
-              +{extraTech} more
-            </Badge>
+            <Badge variant="secondary">+{extraTech}</Badge>
           )}
         </div>
 
-        <div className="space-y-2">
-          <h4 className="text-sm font-semibold">Key Features</h4>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            {shownFeatures.map((feature, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                <span>{feature}</span>
-              </li>
-            ))}
-            {extraFeatures > 0 && (
-              <li className="pl-3.5 text-xs italic text-muted-foreground/70">
-                + {extraFeatures} more feature{extraFeatures > 1 ? "s" : ""}
-              </li>
+        <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+          <span className="text-sm font-medium text-foreground">
+            {hasDetail ? "Case study" : project.demo ? "Live site" : "Source"}
+          </span>
+          <div className="flex items-center gap-3 text-muted-foreground">
+            {project.github && (
+              <Link
+                href={project.github}
+                target="_blank"
+                aria-label="Source on GitHub"
+                className="relative z-10 transition-colors hover:text-primary md:cursor-none"
+              >
+                <Github className="size-4" />
+              </Link>
             )}
-          </ul>
+            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+          </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <div className="mt-auto flex items-center gap-2 border-t border-border px-6 py-4">
-        {hasDetail ? (
-          <>
-            <Button size="sm" className="flex-1" asChild>
-              <Link
-                href={caseStudyHref}
-                aria-label={`Read the ${project.title} case study`}
-              >
-                View Case Study
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            {project.demo && (
-              <Button size="sm" variant="outline" asChild>
-                <Link
-                  href={project.demo}
-                  target="_blank"
-                  aria-label="View live demo"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
-              </Button>
-            )}
-            {project.github && (
-              <Button size="sm" variant="outline" asChild>
-                <Link
-                  href={project.github}
-                  target="_blank"
-                  aria-label="View source on GitHub"
-                >
-                  <Github className="h-4 w-4" />
-                </Link>
-              </Button>
-            )}
-          </>
-        ) : (
-          <>
-            {project.demo && (
-              <Button size="sm" className="flex-1" asChild>
-                <Link href={project.demo} target="_blank" aria-label="View live demo">
-                  <ExternalLink className="h-4 w-4" />
-                  Live Demo
-                </Link>
-              </Button>
-            )}
-            {project.github && (
-              <Button
-                size="sm"
-                variant={project.demo ? "outline" : "default"}
-                className="flex-1"
-                asChild
-              >
-                <Link
-                  href={project.github}
-                  target="_blank"
-                  aria-label="View source on GitHub"
-                >
-                  <Github className="h-4 w-4" />
-                  Code
-                </Link>
-              </Button>
-            )}
-          </>
-        )}
-      </div>
-    </Card>
+    </article>
   );
 }

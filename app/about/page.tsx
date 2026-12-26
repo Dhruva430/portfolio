@@ -1,7 +1,17 @@
 import { Metadata } from "next";
-import { Terminal, Code, Server, Database, Zap, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Boxes,
+  Code2,
+  Database,
+  Download,
+  Server,
+  SquareTerminal,
+  Workflow,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "About",
@@ -9,125 +19,131 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="min-h-screen py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16 animate-fade-in">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-primary">
-            About Me
+    <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 lg:py-28">
+      {/* Intro — portrait + bio */}
+      <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:items-start">
+        <div className="lg:sticky lg:top-28">
+          <div className="overflow-hidden rounded-xl border border-border">
+            <Image
+              src="/profile.webp"
+              alt="Dhruva Kushwaha"
+              width={640}
+              height={800}
+              className="aspect-[4/5] w-full object-cover"
+              priority
+            />
+          </div>
+          <dl className="mt-5 space-y-2 font-mono text-sm">
+            {[
+              ["role", "Backend Engineer"],
+              ["based", "India · remote-friendly"],
+              ["now", "Co-founder @ Finalist"],
+              ["status", "open to roles"],
+            ].map(([k, v]) => (
+              <div key={k} className="flex gap-2">
+                <dt className="w-14 shrink-0 text-muted-foreground">{k}</dt>
+                <dd className="text-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <h1 className="font-display text-4xl leading-tight text-foreground sm:text-5xl">
+            I care most about the parts of a system you can&apos;t see.
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            A passionate developer with a deep love for technology, clean code,
-            and building things that make a difference.
-          </p>
-        </div>
-
-        {/* Story */}
-        <div className="mb-16 animate-slide-up">
-          <div className="prose prose-lg max-w-none">
-            <p className="text-muted-foreground text-lg leading-relaxed mb-6">
-              I'm a full-stack developer who has been passionate about
-              technology for over 12 years, with the last 3-4 years focused on
-              professional development. My journey began with Linux, and I've
-              been a dedicated Linux user ever since, appreciating its power,
-              flexibility, and the philosophy of open-source software.
+          <div className="mt-8 space-y-5 text-lg leading-8 text-muted-foreground">
+            <p>
+              I&apos;m a backend engineer, comfortable across the full stack. I
+              graduated in 2025 and have been building production systems since —
+              most notably{" "}
+              <Link
+                href="/projects/finalist"
+                className="text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary"
+              >
+                Finalist
+              </Link>
+              , an esports scrim and tournament platform I co-founded that now
+              serves thousands of players and organizers.
             </p>
-
-            <p className="text-muted-foreground text-lg leading-relaxed mb-6">
-              While I'm technically a fresher in terms of professional
-              experience, I've spent years honing my skills, contributing to
-              open-source projects, and building applications that solve real
-              problems. I have a strong foundation in web development
-              technologies and a growing expertise in system-level programming.
+            <p>
+              My home is the backend: API design, relational data modeling, and
+              keeping things correct when many things happen at once. On Finalist
+              that meant a 98-table PostgreSQL schema, advisory-lock slot
+              claiming, bounded transactions, and a transactional-outbox pipeline
+              feeding a Discord bot. I reach for Go and PostgreSQL by default, and
+              I&apos;m happy owning the Next.js frontend when a feature needs to
+              ship end to end.
             </p>
-
-            <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-              I'm particularly drawn to Go and Rust for their performance
-              characteristics and elegant approaches to system programming. I
-              believe in writing clean, well-documented code that not only works
-              but is maintainable and scalable. Performance optimization and
-              creating efficient solutions are aspects of development that I
-              find especially rewarding.
+            <p>
+              I&apos;ve also shipped as a contractor — rebuilding HaulDrive&apos;s
+              backend architecture, and delivering Shopify and Next.js projects at
+              Levaras Software. Outside client work I build in the open: Chai Lang,
+              an experimental Hindi-flavored programming language written in Go
+              that compiles to WebAssembly. I&apos;m a long-time Linux user, and
+              I&apos;m currently looking for a junior-to-mid backend or full-stack
+              role on a product-focused team.
             </p>
           </div>
-        </div>
 
-        {/* Skills */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-center">
-            Technical Skills
+          {/* Principles */}
+          <h2 className="mt-14 font-display text-2xl text-foreground">
+            How I work
           </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {skills.map((skill, index) => (
-              <Card
-                key={skill.category}
-                className="animate-slide-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <skill.icon className="h-5 w-5 text-primary" />
-                    <span className="text-lg">{skill.category}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {skill.technologies.map((tech) => (
-                      <Badge key={tech} variant="secondary">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {values.map((v) => (
+              <div key={v.title}>
+                <h3 className="font-medium text-foreground">{v.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                  {v.description}
+                </p>
+              </div>
             ))}
           </div>
         </div>
+      </div>
 
-        {/* Values */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-center">What I Value</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {values.map((value, index) => (
-              <Card
-                key={value.title}
-                className="animate-slide-in"
-                style={{ animationDelay: `${index * 0.2}s` }}
-              >
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <value.icon className="h-6 w-6 text-primary" />
-                    <span>{value.title}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{value.description}</p>
-                </CardContent>
-              </Card>
-            ))}
+      {/* Skills */}
+      <h2 className="mt-20 font-display text-2xl text-foreground">Toolkit</h2>
+      <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        {skills.map((s) => (
+          <div key={s.category}>
+            <div className="mb-3 flex items-center gap-2 border-b border-border pb-2">
+              <s.icon className="size-4 text-primary" />
+              <h3 className="text-sm font-medium text-foreground">
+                {s.category}
+              </h3>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {s.technologies.map((t) => (
+                <Badge key={t} variant="secondary">
+                  {t}
+                </Badge>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        {/* Current Focus */}
-        <div className="text-center">
-          <h2 className="text-3xl font-bold mb-6">Current Focus</h2>
-          <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-8">
-            I'm currently focusing on deepening my expertise in system
-            programming with Go and Rust, while continuing to build modern web
-            applications. I'm actively seeking opportunities to contribute to
-            meaningful projects and grow as a developer.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {currentFocus.map((focus) => (
-              <Badge
-                key={focus}
-                variant="outline"
-                className="text-sm px-3 py-1"
-              >
-                {focus}
-              </Badge>
-            ))}
-          </div>
+      {/* CTA */}
+      <div className="mt-20 rounded-xl border border-border bg-page-background/50 p-8 sm:p-10">
+        <h2 className="font-display text-2xl text-foreground sm:text-3xl">
+          Open to backend &amp; full-stack roles
+        </h2>
+        <p className="mt-3 max-w-xl text-muted-foreground">
+          If you&apos;re building something that needs reliable backends,
+          I&apos;d love to talk.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button size="lg" asChild>
+            <Link href="/contact">Get in touch</Link>
+          </Button>
+          <Button size="lg" variant="outline" asChild>
+            <a href="/resume.pdf" download>
+              <Download className="size-4" />
+              Résumé
+            </a>
+          </Button>
         </div>
       </div>
     </div>
@@ -137,109 +153,55 @@ export default function About() {
 const skills = [
   {
     category: "Languages",
-    icon: Code,
-    technologies: ["TypeScript", "JavaScript", "Python", "Golang", "C++"],
-  },
-  {
-    category: "Frontend",
-    icon: Zap,
-    technologies: [
-      "React",
-      "Next.js",
-      "Astro",
-      "Vue.js",
-      "Tailwind CSS",
-      "TanStack Query",
-    ],
+    icon: SquareTerminal,
+    technologies: ["Go", "TypeScript", "Python", "Rust", "SQL", "JavaScript"],
   },
   {
     category: "Backend",
     icon: Server,
-    technologies: [
-      "Gin",
-      "Express",
-      "NestJS",
-      "FastAPI",
-      "Socket.IO",
-      "Node.js",
-    ],
+    technologies: ["Gin", "Express", "NestJS", "FastAPI", "WebSockets", "REST"],
   },
   {
-    category: "Database",
+    category: "Data",
     icon: Database,
-    technologies: [
-      "PostgreSQL",
-      "MongoDB",
-      "MySQL",
-      "Redis",
-      "Prisma",
-      "Drizzle ORM",
-    ],
+    technologies: ["PostgreSQL", "Redis", "sqlc", "pgx", "MongoDB", "MySQL"],
   },
   {
-    category: "Tools & Platforms",
-    icon: Terminal,
-    technologies: [
-      "Git",
-      "Docker",
-      "Kubernetes",
-      "Linux",
-      "Vercel",
-      "AWS S3",
-      "AWS EC2",
-      "CI/CD",
-      "GitHub Actions",
-      "RabbitMQ",
-    ],
+    category: "Infra & DevOps",
+    icon: Boxes,
+    technologies: ["Docker", "GitHub Actions", "Linux", "AWS", "Traefik", "CI/CD"],
   },
   {
-    category: "Concepts",
-    icon: Users,
-    technologies: [
-      "REST APIs",
-      "WebSockets",
-      "WebAssembly",
-      "Microservices",
-      "System Design",
-      "OOP",
-      "Agile",
-    ],
+    category: "Architecture",
+    icon: Workflow,
+    technologies: ["System design", "RBAC", "Event-driven", "Microservices"],
+  },
+  {
+    category: "Frontend",
+    icon: Code2,
+    technologies: ["Next.js", "React", "TanStack Query", "Tailwind", "Astro"],
   },
 ];
 
 const values = [
   {
-    title: "Clean Code",
-    icon: Code,
+    title: "Correctness first",
     description:
-      "I believe in writing code that is readable, maintainable, and follows best practices. Code should tell a story and be easy for others to understand and modify.",
+      "Under concurrency, 'usually works' isn't good enough. I lean on transactions, advisory locks and clear invariants so the system behaves the same under load as it does on my laptop.",
   },
   {
-    title: "Performance",
-    icon: Zap,
+    title: "Readable code",
     description:
-      "Building efficient applications that perform well under load is crucial. I focus on optimization and choosing the right tools for the job.",
+      "Code is read far more than it's written. I optimize for the next engineer — clear names, small surfaces, and data models that explain themselves.",
   },
   {
-    title: "Open Source",
-    icon: Users,
+    title: "Own the whole path",
     description:
-      "I'm passionate about contributing to and learning from the open-source community. Sharing knowledge and collaborating with others drives innovation.",
+      "Backend is my focus, but I can take a feature from schema to API to UI. Shipping end to end means fewer handoffs and faster feedback.",
   },
   {
-    title: "Continuous Learning",
-    icon: Terminal,
+    title: "Build in the open",
     description:
-      "Technology evolves rapidly, and I'm committed to staying current with new tools, languages, and best practices in software development.",
+      "From Chai Lang to shared auth packages, I like building things others can learn from and reuse. Open source keeps me honest.",
   },
-];
-
-const currentFocus = [
-  "System Programming with Go",
-  "Rust Development",
-  "Linux System Administration",
-  "Performance Optimization",
-  "Open Source Contributions",
-  "Full Stack Development",
-  "DevOps Practices",
 ];

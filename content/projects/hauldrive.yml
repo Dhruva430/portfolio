@@ -20,7 +20,7 @@ order: 105
 
 demo: "https://hauldrive.com/"
 
-image: "/projects/hauldrive.png"
+image: "/projects/hauldrive.webp"
 
 technologies:
   - Next.js

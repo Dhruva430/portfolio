@@ -16,4 +16,5 @@ features:
   - "Score tracking and game history"
   - "Clean and responsive UI"
   - "Fast and lightweight backend"
-github: "https://github.com/Dhruva430/url_shortner"
+image: "/projects/rps-multiplayer.webp"
+github: "https://github.com/Dhruva430/rps-websocket"
